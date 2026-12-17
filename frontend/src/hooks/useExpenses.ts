@@ -13,7 +13,7 @@ const useExpenses = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch('${host}/api/expenses');
+      const response = await fetch(`${host}/api/expenses`);
       if (!response.ok) {
         throw new Error('Erreur lors du chargement des dépenses');
       }
@@ -35,7 +35,7 @@ const useExpenses = () => {
   const addExpense = async (newExpense: Expense) => {
     try {
       setError(null);
-      const response = await fetch('${host}/api/expenses', {
+      const response = await fetch(`${host}/api/expenses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newExpense),
@@ -54,7 +54,7 @@ const useExpenses = () => {
   const resetExpenses = async () => {
     try {
       setError(null);
-      const response = await fetch('${host}/api/expenses/reset', {
+      const response = await fetch(`${host}/api/expenses/reset`, {
         method: 'POST',
       });
       if (!response.ok) {
