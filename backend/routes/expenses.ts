@@ -4,9 +4,9 @@ import type { Expense } from '../types/Expense.ts';
 
 const router = Router();
 
-router.get('/expenses', (_req, res) => {
+router.get('/expenses', async (_req, res) => {
   try {
-    const expenses = getAllExpenses();
+    const expenses = await getAllExpenses();
     res.json(expenses);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
@@ -14,10 +14,10 @@ router.get('/expenses', (_req, res) => {
   }
 });
 
-router.post('/expenses', (req, res) => {
+router.post('/expenses', async (req, res) => {
   try {
     const newExpense = req.body as Expense;
-    const createdExpense = addExpense(newExpense);
+    const createdExpense = await addExpense(newExpense);
     res.status(201).json(createdExpense);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
@@ -25,9 +25,9 @@ router.post('/expenses', (req, res) => {
   }
 });
 
-router.post('/expenses/reset', (_req, res) => {
+router.post('/expenses/reset', async (_req, res) => {
   try {
-    const resetData = resetExpenses();
+    const resetData = await resetExpenses();
     res.json({
       message: 'Expenses reset to initial state',
       expenses: resetData,
