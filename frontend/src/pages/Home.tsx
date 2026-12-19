@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import useExpenses from '../hooks/useExpenses';
 import ExpenseItem from '../components/ExpenseItem';
-import ExpenseAdd from '../components/ExpenseAdd';
 import ExpenseSorter from '../components/ExpenseSorter';
 import { sortByDateDesc, type SortComparator } from '../utils/sortComparators';
+import { ExpenseAdd } from '../components/ExpenseAdd';
 
 const Home = () => {
   const { expenses, loading, error, addExpense, resetExpenses } = useExpenses();

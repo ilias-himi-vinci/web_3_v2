@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Expense } from '../types/Expense';
+import type { Expense, NewExpense } from '../types/Expense';
 
 const host = import.meta.env.VITE_API_URL || '';
 
@@ -32,7 +32,7 @@ const useExpenses = () => {
   }, []);
 
   // 2. Fonction pour envoyer une nouvelle dépense au backend (POST)
-  const addExpense = async (newExpense: Expense) => {
+  const addExpense = async (newExpense: NewExpense) => {
     try {
       setError(null);
       const response = await fetch(`${host}/api/expenses`, {
