@@ -2,6 +2,9 @@ import express from 'express';
 import logger from 'morgan';
 import cors from 'cors';
 import expensesRouter from './routes/expenses.ts';
+import usersRouter from './routes/users.router.ts';
+import categoriesRouter from './routes/categories.router.ts';
+
 
 const app = express();
 app.use(
@@ -17,6 +20,8 @@ app.get('/ping', (req, res) => {
 });
 
 app.use('/api', expensesRouter);
+app.use('/api', usersRouter);
+app.use('/api', categoriesRouter);
 
 
 app.listen(3000, () => {

@@ -2,17 +2,23 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { NewExpense } from '../types/Expense';
+import useCategories from '../hooks/useCategories';
 
-// 1. On définit les règles de validation avec Zod
+// 1. On définit les règles de validation avec Zod (payerId numérique)
 const expenseSchema = z.object({
-  payer: z.enum(['Alice', 'Bob'], {
-    message: 'Le payeur doit être Alice ou Bob',
-  }),
+  payerId: z.coerce
+    .number({ message: 'Le payeur est requis' })
+    .int()
+    .positive('Le payeur est invalide'),
   date: z.string().min(1, 'La date est requise'),
   description: z.string().min(1, 'La description est requise'),
   amount: z.coerce
     .number({ message: 'Le montant doit être un nombre' })
     .positive('Le montant doit être strictement positif'),
+  categoryId: z.coerce
+    .number({ message: 'La catégorie est requise' })
+    .int()
+    .positive('Veuillez choisir une catégorie'),
 });
 
 // Type déduit automatiquement du schéma Zod
@@ -23,34 +29,38 @@ interface ExpenseAddProps {
 }
 
 export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
+  const { categories } = useCategories();
+  
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(expenseSchema), // 2. On branche Zod à react-hook-form
+    resolver: zodResolver(expenseSchema),
     defaultValues: {
-      payer: 'Alice',
+      payerId: 1,
       date: new Date().toISOString().split('T')[0],
       description: '',
     },
   });
 
   const onSubmit = async (data: ExpenseFormData) => {
-    await addExpense(data); // data.amount est déjà converti en nombre par z.coerce.number() !
+    await addExpense(data); // data.payerId et data.amount sont convertis en nombres !
     reset();
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div>
-        <label htmlFor="payer">Payeur :</label>
-        <select id="payer" {...register('payer')}>
-          <option value="Alice">Alice</option>
-          <option value="Bob">Bob</option>
+        <label htmlFor="payerId">Payeur :</label>
+        <select id="payerId" {...register('payerId')}>
+          <option value="1">Alice</option>
+          <option value="2">Bob</option>
         </select>
-        {errors.payer && <span style={{ color: 'red' }}>{errors.payer.message}</span>}
+        {errors.payerId && (
+          <span style={{ color: 'red' }}>{errors.payerId.message}</span>
+        )}
       </div>
 
       <div>
@@ -83,6 +93,21 @@ export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
         />
         {errors.amount && (
           <span style={{ color: 'red' }}>{errors.amount.message}</span>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="categoryId">Catégorie :</label>
+        <select id="categoryId" {...register('categoryId')}>
+          <option value="">-- Choisir une catégorie --</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={String(cat.id)}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+        {errors.categoryId && (
+          <span style={{ color: 'red' }}>{errors.categoryId.message}</span>
         )}
       </div>
 

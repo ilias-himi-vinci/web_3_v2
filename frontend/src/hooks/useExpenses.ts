@@ -9,22 +9,37 @@ const useExpenses = () => {
   const [error, setError] = useState<string | null>(null);
 
   // 1. Fonction pour récupérer la liste depuis le backend
-  const fetchExpenses = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch(`${host}/api/expenses`);
-      if (!response.ok) {
-        throw new Error('Erreur lors du chargement des dépenses');
-      }
-      const data = await response.json();
-      setExpenses(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur inconnue');
-    } finally {
-      setLoading(false);
+  const fetchExpenses = async (
+  amount?: string,
+  payerId?: string,
+  categoryId?: string
+) => {
+  try {
+    setLoading(true);
+    setError(null);
+
+    const params = new URLSearchParams();
+    if (amount) params.append('amount', amount);
+    if (payerId) params.append('payerId', payerId);
+    if (categoryId) params.append('categoryId', categoryId);
+
+    const queryString = params.toString();
+    const url = queryString
+      ? `${host}/api/expenses?${queryString}`
+      : `${host}/api/expenses`;
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error('Erreur lors du chargement des dépenses');
     }
-  };
+    const data = await response.json();
+    setExpenses(data);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Erreur inconnue');
+  } finally {
+    setLoading(false);
+  }
+};
 
   // Se lance automatiquement une seule fois au chargement de la page
   useEffect(() => {
@@ -66,7 +81,7 @@ const useExpenses = () => {
     }
   };
 
-  return { expenses, loading, error, addExpense, resetExpenses };
+  return { expenses, loading, error, addExpense, resetExpenses, fetchExpenses };
 };
 
 export default useExpenses;

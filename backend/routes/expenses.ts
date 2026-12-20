@@ -4,9 +4,16 @@ import type { Expense } from '../types/Expense.ts';
 
 const router = Router();
 
-router.get('/expenses', async (_req, res) => {
+import { expenseFilterSchema } from '../types/Expense.ts';
+
+router.get('/expenses', async (req, res) => {
   try {
-    const expenses = await getAllExpenses();
+    const parsed = expenseFilterSchema.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Paramètres de filtre invalides' });
+    }
+
+    const expenses = await getAllExpenses(parsed.data);
     res.json(expenses);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);

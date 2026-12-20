@@ -1,9 +1,26 @@
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  bankAccount?: string | null;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  color: string;
+}
+
 export interface Expense {
-  id: string;
+  id: number;
   date: string;
   description: string;
-  payer: string;
   amount: number;
+  payerId: number;
+  payer?: User;
+  categoryId?: number | null;
+  category?: Category | null;
+  participants?: User[];
 }
 
 export type NewExpense = Omit<Expense, 'id'>;

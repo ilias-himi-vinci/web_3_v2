@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { db } from '../src/prisma/db.ts';
-import type { Expense } from '../types/Expense.ts';
+import type { Expense, ExpenseFilter } from '../types/Expense.ts';
 
 const INIT_PATH = path.resolve('data/expenses.init.json');
 
@@ -10,13 +10,32 @@ interface CreateExpenseInput {
   amount: number;
   date?: string;
   payerId: number;
+  categoryId?: number;
   participantIds?: number[];
 }
 
-const getAllExpenses = async (): Promise<Expense[]> => {
-  const expenses = await db.orm.public.Expense.include('payer')
+const getAllExpenses = async (filter?: ExpenseFilter): Promise<Expense[]> => {
+  let query = db.orm.public.Expense
+    .include('payer')
     .include('participants')
-    .all();
+    .include('category');
+
+  if (filter?.amount !== undefined) {
+    const minAmount = filter.amount;
+    query = query.where((t) => t.amount.gte(minAmount));
+  }
+
+  if (filter?.payerId !== undefined) {
+    const payerId = filter.payerId;
+    query = query.where((t) => t.payerId.eq(payerId));
+  }
+
+  if (filter?.categoryId !== undefined) {
+    const categoryId = filter.categoryId;
+    query = query.where((t) => t.categoryId.eq(categoryId));
+  }
+
+  const expenses = await query.all();
   return expenses as unknown as Expense[];
 };
 
@@ -26,6 +45,7 @@ const addExpense = async (expense: CreateExpenseInput): Promise<Expense> => {
     amount: expense.amount,
     payerId: expense.payerId,
     ...(expense.date ? { date: expense.date } : {}),
+    ...(expense.categoryId ? { categoryId: expense.categoryId } : {}),
   });
 
   // Si des participants sont fournis, on remplit la table de jointure Participations
@@ -41,6 +61,7 @@ const addExpense = async (expense: CreateExpenseInput): Promise<Expense> => {
   const fullExpense = await db.orm.public.Expense.where({ id: created.id })
     .include('payer')
     .include('participants')
+    .include('category')
     .first();
 
   return (fullExpense ?? created) as unknown as Expense;

@@ -4,9 +4,10 @@ import ExpenseItem from '../components/ExpenseItem';
 import ExpenseSorter from '../components/ExpenseSorter';
 import { sortByDateDesc, type SortComparator } from '../utils/sortComparators';
 import { ExpenseAdd } from '../components/ExpenseAdd';
+import { SearchForm } from '../components/SearchForm';
 
 const Home = () => {
-  const { expenses, loading, error, addExpense, resetExpenses } = useExpenses();
+  const { expenses, loading, error, fetchExpenses, addExpense, resetExpenses } = useExpenses();
   const [resetMessage, setResetMessage] = useState<string | null>(null);
 
   // ⚠️ Note le () => devant sortByDateDesc pour éviter que React n'exécute la fonction !
@@ -23,6 +24,12 @@ const Home = () => {
     setSortComparator(() => newComparator);
   };
 
+
+
+  const handleSearch = async ( amount: string,payerId: string,categoryId: string) => {
+    await fetchExpenses(amount, payerId, categoryId);
+  };
+
   if (loading) return <p>Chargement des dépenses...</p>;
   if (error) return <p style={{ color: 'red' }}>Erreur : {error}</p>;
 
@@ -37,6 +44,7 @@ const Home = () => {
         <ExpenseAdd addExpense={addExpense} />
         <button onClick={handleReset}>Reset Data</button>
         <ExpenseSorter onSortChange={handleSortChange} />
+        <SearchForm onSearch={handleSearch} />
       </div>
 
       {resetMessage && <p style={{ color: 'green' }}>{resetMessage}</p>}
