@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAllExpenses, addExpense, resetExpenses } from '../services/expenses.ts';
+import { getAllExpenses, addExpense, resetExpenses, getExpenseById } from '../services/expenses.ts';
 import type { Expense } from '../types/Expense.ts';
 
 const router = Router();
@@ -14,12 +14,33 @@ router.get('/expenses', async (req, res) => {
     }
 
     const expenses = await getAllExpenses(parsed.data);
-    res.json(expenses);
+
+    const lightExpenses = expenses.map((expense) => ({
+      id: expense.id,
+      description: expense.description,
+      amount: expense.amount,
+      date: expense.date,
+      payer: {
+        id: expense.payer.id,
+        name: expense.payer.name,
+      },
+      category: expense.category
+        ? {
+            id: expense.category.id,
+            name: expense.category.name,
+            color: expense.category.color,
+          }
+        : null,
+    }));
+
+    res.json(lightExpenses);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     res.status(500).json({ error: 'Erreur lors de la lecture des dépenses' });
   }
 });
+
+
 
 router.post('/expenses', async (req, res) => {
   try {

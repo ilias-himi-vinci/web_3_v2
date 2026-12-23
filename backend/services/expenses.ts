@@ -10,7 +10,7 @@ interface CreateExpenseInput {
   amount: number;
   date?: string;
   payerId: number;
-  categoryId?: number;
+  categoryId?: number | null;
   participantIds?: number[];
 }
 
@@ -94,4 +94,16 @@ const resetExpenses = async (): Promise<Expense[]> => {
   return inserted;
 };
 
-export { getAllExpenses, addExpense, resetExpenses };
+const getExpenseById = async (id: number): Promise<Expense | undefined> => {
+  const expense = await db.orm.public.Expense
+    .where({ id })
+    .include('payer')
+    .include('participants')
+    .include('category')
+    .first();
+
+  return expense ? (expense as unknown as Expense) : undefined;
+};
+
+export { getAllExpenses, getExpenseById, addExpense, resetExpenses };
+

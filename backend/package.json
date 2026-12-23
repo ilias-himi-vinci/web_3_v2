@@ -23,6 +23,8 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.2.1",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.2.0",
     "morgan": "^1.12.1",
     "pg": "^8.23.1",
     "temporal-polyfill": "^1.0.9",

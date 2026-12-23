@@ -24,3 +24,20 @@ export interface Expense {
 }
 
 export type NewExpense = Omit<Expense, 'id'>;
+
+
+export interface ExpenseListItem {
+  id: number;
+  date: string;
+  description: string;
+  amount: number;
+  payer: {
+    id: number;
+    name: string;
+  };
+  category?: {
+    id: number;
+    name: string;
+    color: string;
+  } | null;
+}

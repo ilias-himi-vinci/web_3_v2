@@ -1,21 +1,27 @@
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import useUsers from '../hooks/useUsers';
 import useCategories from '../hooks/useCategories';
 
-interface SearchFormProps {
-  onSearch: (amount: string, payerId: string, categoryId: string) => void;
-}
+export function SearchForm() {
+  const [searchParams, setSearchParams] = useSearchParams();
 
-export function SearchForm({ onSearch }: SearchFormProps) {
-  const [amount, setAmount] = useState('');
-  const [payerId, setPayerId] = useState('');
-  const [categoryId, setCategoryId] = useState('');
+  const [amount, setAmount] = useState(searchParams.get('amount') ?? '');
+  const [payerId, setPayerId] = useState(searchParams.get('payerId') ?? '');
+  const [categoryId, setCategoryId] = useState(searchParams.get('categoryId') ?? '');
+
   const { users } = useUsers();
   const { categories } = useCategories();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSearch(amount, payerId, categoryId);
+
+    const filter: Record<string, string> = {};
+    if (amount) filter.amount = amount;
+    if (payerId) filter.payerId = payerId;
+    if (categoryId) filter.categoryId = categoryId;
+
+    setSearchParams(filter);
   };
 
   return (

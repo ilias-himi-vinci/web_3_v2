@@ -19,7 +19,7 @@ export interface Expense {
   description: string;
   amount: number;
   payerId: number;
-  payer?: User;
+  payer: User;
   categoryId?: number | null;
   category?: Category | null;
   participants?: User[];
