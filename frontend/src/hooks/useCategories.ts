@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Category } from '../types/Expense';
+import { getToken } from '../lib/token';
 
 const host = import.meta.env.VITE_API_URL || '';
 
@@ -12,7 +13,10 @@ const useCategories = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${host}/api/categories`);
+      const token = getToken();
+      const response = await fetch(`${host}/api/categories`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (!response.ok) {
         throw new Error('Erreur lors du chargement des catégories');
       }

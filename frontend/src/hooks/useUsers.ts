@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { User } from '../types/Expense';
+import { getToken } from '../lib/token';
 
 const host = import.meta.env.VITE_API_URL || '';
 
@@ -12,7 +13,10 @@ const useUsers = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${host}/api/users`);
+      const token = getToken();
+      const response = await fetch(`${host}/api/users`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (!response.ok) {
         throw new Error('Erreur lors du chargement des utilisateurs');
       }

@@ -1,22 +1,28 @@
+import bcrypt from 'bcrypt';
 import { db } from './src/prisma/db.ts';
 
 async function main() {
+  const passwordHash = await bcrypt.hash('topsecret', 10);
+
   // 1. Créer les utilisateurs
   const alice = await db.orm.public.User.create({
     name: 'Alice',
     email: 'alice@example.com',
     bankAccount: 'BE68 5390 0754 7034',
+    passwordHash,
   });
 
   const bob = await db.orm.public.User.create({
     name: 'Bob',
     email: 'bob@example.com',
+    passwordHash,
   });
 
   const charlie = await db.orm.public.User.create({
     name: 'Charlie',
     email: 'charlie@example.com',
     bankAccount: 'BE12 3456 7890 1234',
+    passwordHash,
   });
 
   // 2. Créer les dépenses (avec payerId) et leurs participations

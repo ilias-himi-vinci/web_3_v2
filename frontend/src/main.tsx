@@ -9,21 +9,35 @@ import ExpenseNew from './pages/expenses/ExpenseNew.tsx';
 import ExpenseShow from './pages/expenses/ExpenseShow.tsx';
 import { expenseListLoader } from './pages/expenses/ExpenseList.loader.ts';
 import { expenseShowLoader } from './pages/expenses/ExpenseShow.loader.ts';
+import { AuthProvider } from './contexts/AuthContext.tsx';
+import Login from './pages/auth/Login.tsx';
+import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 
 const router = createBrowserRouter([
   {
-    Component: Layout,
-    children: [
-      { index: true, Component: Welcome },
-      { path: 'expenses', Component: ExpenseList, loader: expenseListLoader },
-      { path: 'expenses/new', Component: ExpenseNew },
-      { path: 'expenses/:id', Component: ExpenseShow, loader: expenseShowLoader },    
-    ],
-  },
+  Component: Layout,
+  children: [
+    // Pages publiques (tout le monde peut les voir)
+    { index: true, Component: Welcome },
+    { path: 'login', Component: Login },
+
+    // Pages privées (protégées par le videur ProtectedRoute)
+    {
+      Component: ProtectedRoute,
+      children: [
+        { path: 'expenses', Component: ExpenseList, loader: expenseListLoader },
+        { path: 'expenses/new', Component: ExpenseNew },
+        { path: 'expenses/:id', Component: ExpenseShow, loader: expenseShowLoader },
+      ],
+    },
+  ],
+},
 ]);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>
 );

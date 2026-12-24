@@ -1,6 +1,7 @@
-import type { LoaderFunctionArgs } from 'react-router';
+import { redirect, type LoaderFunctionArgs } from 'react-router';
 import type { Expense } from '../../types/Expense';
-import { graphqlRequest } from '../../lib/graphql';
+import { graphqlRequest, GraphQLRequestError } from '../../lib/graphql';
+import { getToken } from '../../lib/token';
 
 const EXPENSE_QUERY = /* GraphQL */ `
   query Expense($id: Int!) {
@@ -31,14 +32,25 @@ const EXPENSE_QUERY = /* GraphQL */ `
 
 export async function expenseShowLoader({
   params,
-}: LoaderFunctionArgs): Promise<Expense> {
-  const data = await graphqlRequest<{ expense: Expense | null }>(EXPENSE_QUERY, {
-    id: Number(params.id),
-  });
-
-  if (!data.expense) {
-    throw new Response('Expense not found', { status: 404 });
+}: LoaderFunctionArgs): Promise<Expense | Response> {
+  if (!getToken()) {
+    return redirect('/login');
   }
 
-  return data.expense;
+  try {
+    const data = await graphqlRequest<{ expense: Expense | null }>(EXPENSE_QUERY, {
+      id: Number(params.id),
+    });
+
+    if (!data.expense) {
+      throw new Response('Expense not found', { status: 404 });
+    }
+
+    return data.expense;
+  } catch (error) {
+    if (error instanceof GraphQLRequestError && (error.code === 'UNAUTHENTICATED' || error.statusCode === 401)) {
+      return redirect('/login');
+    }
+    throw error;
+  }
 }

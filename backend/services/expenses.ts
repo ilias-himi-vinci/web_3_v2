@@ -102,8 +102,16 @@ const getExpenseById = async (id: number): Promise<Expense | undefined> => {
     .include('category')
     .first();
 
-  return expense ? (expense as unknown as Expense) : undefined;
+  return expense ? (expense as unknown as Expense) : undefined;44
 };
 
-export { getAllExpenses, getExpenseById, addExpense, resetExpenses };
+ async function getExpensesOfUser(userId: number, filter: ExpenseFilter = {}) {
+  const all = await getAllExpenses(filter);
+  return all.filter(
+    (expense) =>
+      expense.payerId === userId ||
+      (expense.participants ?? []).some((p: { id: number }) => p.id === userId)
+  );
+}
 
+export { getAllExpenses, getExpenseById, addExpense, resetExpenses, getExpensesOfUser };

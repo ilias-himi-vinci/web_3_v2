@@ -1,19 +1,53 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { clearToken, getToken } from './token';
+
+const GRAPHQL_URL =
+  (import.meta.env.VITE_API_URL || 'http://localhost:3000') + '/graphql';
+
+export class GraphQLRequestError extends Error {
+  public code?: string;
+  public statusCode?: number;
+
+  constructor(message: string, code?: string, statusCode?: number) {
+    super(message);
+    this.code = code;
+    this.statusCode = statusCode;
+  }
+}
 
 export async function graphqlRequest<T>(
   query: string,
   variables?: Record<string, unknown>
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}/graphql`, {
+  const token = getToken();
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(GRAPHQL_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({ query, variables }),
   });
 
-  const { data, errors } = await response.json();
-  if (errors) {
-    throw new Response(errors[0].message, { status: 500 });
+  const body = await response.json();
+
+  if (body.errors?.length) {
+    const firstError = body.errors[0];
+    const code = firstError.extensions?.code;
+    const statusCode = firstError.extensions?.statusCode;
+
+    if (code === 'UNAUTHENTICATED' || statusCode === 401) {
+      clearToken();
+      localStorage.removeItem('auth_user');
+    }
+
+    throw new GraphQLRequestError(firstError.message, code, statusCode);
   }
 
-  return data as T;
+  return body.data as T;
 }

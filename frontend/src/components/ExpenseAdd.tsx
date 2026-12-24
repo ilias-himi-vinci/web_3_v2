@@ -4,12 +4,8 @@ import { z } from 'zod';
 import type { NewExpense } from '../types/Expense';
 import useCategories from '../hooks/useCategories';
 
-// 1. On définit les règles de validation avec Zod (payerId numérique)
+// 1. Plus de payerId ici !
 const expenseSchema = z.object({
-  payerId: z.coerce
-    .number({ message: 'Le payeur est requis' })
-    .int()
-    .positive('Le payeur est invalide'),
   date: z.string().min(1, 'La date est requise'),
   description: z.string().min(1, 'La description est requise'),
   amount: z.coerce
@@ -21,16 +17,15 @@ const expenseSchema = z.object({
     .positive('Veuillez choisir une catégorie'),
 });
 
-// Type déduit automatiquement du schéma Zod
 type ExpenseFormData = z.infer<typeof expenseSchema>;
 
 interface ExpenseAddProps {
-  addExpense: (newExpense: NewExpense) => Promise<void>;
+  addExpense: (newExpense: Omit<NewExpense, 'payerId'>) => Promise<void>;
 }
 
 export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
   const { categories } = useCategories();
-  
+
   const {
     register,
     handleSubmit,
@@ -39,29 +34,19 @@ export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
   } = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      payerId: 1,
       date: new Date().toISOString().split('T')[0],
       description: '',
     },
   });
 
   const onSubmit = async (data: ExpenseFormData) => {
-    await addExpense(data); // data.payerId et data.amount sont convertis en nombres !
+    await addExpense(data);
     reset();
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div>
-        <label htmlFor="payerId">Payeur :</label>
-        <select id="payerId" {...register('payerId')}>
-          <option value="1">Alice</option>
-          <option value="2">Bob</option>
-        </select>
-        {errors.payerId && (
-          <span style={{ color: 'red' }}>{errors.payerId.message}</span>
-        )}
-      </div>
+      {/* Le select du payeur a été supprimé */}
 
       <div>
         <label htmlFor="date">Date :</label>

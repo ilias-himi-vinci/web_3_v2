@@ -11,10 +11,12 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
+    "@tailwindcss/vite": "^4.3.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.94.0",
     "react-router": "^8.5.5",
+    "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

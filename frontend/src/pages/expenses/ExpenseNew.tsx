@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { ExpenseAdd } from '../../components/ExpenseAdd';
+import { useAuth } from '../../contexts/AuthContext';
 import { graphqlRequest } from '../../lib/graphql';
 import type { NewExpense } from '../../types/Expense';
 
@@ -13,9 +14,12 @@ const CREATE_EXPENSE = /* GraphQL */ `
 
 function ExpenseNew() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const createExpense = async (expense: NewExpense) => {
-    await graphqlRequest(CREATE_EXPENSE, { input: expense });
+  const createExpense = async (expense: Omit<NewExpense, 'payerId'>) => {
+    await graphqlRequest(CREATE_EXPENSE, {
+      input: { ...expense, payerId: user!.id },
+    });
     navigate('/expenses');
   };
 

@@ -1,6 +1,7 @@
-import type { LoaderFunctionArgs } from 'react-router';
+import { redirect, type LoaderFunctionArgs } from 'react-router';
 import type { ExpenseListItem } from '../../types/Expense';
-import { graphqlRequest } from '../../lib/graphql';
+import { graphqlRequest, GraphQLRequestError } from '../../lib/graphql';
+import { getToken } from '../../lib/token';
 
 const EXPENSES_QUERY = /* GraphQL */ `
   query Expenses($filter: ExpenseFilter) {
@@ -24,7 +25,11 @@ const EXPENSES_QUERY = /* GraphQL */ `
 
 export async function expenseListLoader({
   request,
-}: LoaderFunctionArgs): Promise<ExpenseListItem[]> {
+}: LoaderFunctionArgs): Promise<ExpenseListItem[] | Response> {
+  if (!getToken()) {
+    return redirect('/login');
+  }
+
   const params = new URL(request.url).searchParams;
   const filter = {
     amount: params.get('amount') ? Number(params.get('amount')) : undefined,
@@ -32,6 +37,13 @@ export async function expenseListLoader({
     categoryId: params.get('categoryId') ? Number(params.get('categoryId')) : undefined,
   };
 
-  const data = await graphqlRequest<{ expenses: ExpenseListItem[] }>(EXPENSES_QUERY, { filter });
-  return data.expenses;
+  try {
+    const data = await graphqlRequest<{ expenses: ExpenseListItem[] }>(EXPENSES_QUERY, { filter });
+    return data.expenses;
+  } catch (error) {
+    if (error instanceof GraphQLRequestError && (error.code === 'UNAUTHENTICATED' || error.statusCode === 401)) {
+      return redirect('/login');
+    }
+    throw error;
+  }
 }

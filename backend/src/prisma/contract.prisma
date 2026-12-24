@@ -9,6 +9,7 @@ model User {
   transfersIn          Transfer[] @relation("UserTransfersTarget")
   participatedExpenses Expense[]  @relation("ParticipantExpenses")
   paidExpenses         Expense[]  @relation("PayerExpenses")
+  passwordHash         String
 }
 
 model Expense {
